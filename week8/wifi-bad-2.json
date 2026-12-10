@@ -1,0 +1,17 @@
+{
+  "example-vlans:vlans": {
+    "vlan": [
+      {"id": 10, "name": "users"}
+    ]
+  },
+  "example-wifi:wifi": {
+    "network": [
+      {
+        "ssid": "Cafe-Guest",
+        "vlan": 99,
+        "security": "open",
+        "bands": ["2.4"]
+      }
+    ]
+  }
+}
