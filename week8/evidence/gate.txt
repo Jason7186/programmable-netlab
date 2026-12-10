@@ -1,0 +1,22 @@
+$ python3 sync.py tests/bad-port-on-any.yaml --dry-run
+INVALID: tests/bad-port-on-any.yaml is rejected by wic2005-intent.yang — no plan, nothing sent to the API.
+libyang err : A port is only for tcp or udp entries. (/wic2005-intent:intent/acl-entry[description='cctv-isolated-from-staff']/port)
+(exit 1)
+
+$ env -u LAB_USERNAME -u LAB_PASSWORD python3 sync.py tests/bad-port-on-any.yaml --dry-run
+INVALID: tests/bad-port-on-any.yaml is rejected by wic2005-intent.yang — no plan, nothing sent to the API.
+libyang err : A port is only for tcp or udp entries. (/wic2005-intent:intent/acl-entry[description='cctv-isolated-from-staff']/port)
+(exit 1)
+
+$ python3 sync.py tests/bad-vlan-4095.yaml     # not even a dry run: still stops at the model
+INVALID: tests/bad-vlan-4095.yaml is rejected by wic2005-intent.yang — no plan, nothing sent to the API.
+libyang err : A VLAN id is 2 to 4094 (VLAN 1 is the API's own). (/wic2005-intent:intent/vlan/id) (line 26)
+libyang err : List instance is missing its key "id". (/wic2005-intent:intent/vlan) (line 29)
+libyang err : Too few "vlan" instances. (/wic2005-intent:intent/vlan[id='50'])
+(exit 1)
+
+$ curl -s http://api:8000/api/v1/lab/audit      # no writes reached the API
+{
+  "writes": 0,
+  "items": []
+}
