@@ -1,0 +1,18 @@
+# bad-vlan-name-space.yaml — breaks: VLAN names are letters, digits, - or _ (has a space). Must be REJECTED.
+
+student_id_last4: "4885"
+
+vlans:
+  - {id: 10, name: staff}
+  - {id: 20, name: servers}
+  - {id: 30, name: 'guest wifi'}
+  - {id: 40, name: voip}
+  - {id: 50, name: cctv}
+  - {id: 60, name: mgmt}
+
+acl:
+  - {action: deny, src: 10.85.30.0/24, dst: 10.85.20.0/24, protocol: tcp, port: 22, description: guests-no-ssh}
+  - {action: permit, src: 10.85.10.0/24, dst: 10.85.20.0/24, protocol: tcp, port: 443, description: staff-to-servers-https}
+  - {action: permit, src: 10.85.40.0/24, dst: 10.85.20.10/32, protocol: udp, port: 5060, description: voip-to-pbx-sip}
+  - {action: deny, src: 10.85.50.0/24, dst: 10.85.10.0/24, description: cctv-isolated-from-staff}
+  - {action: permit, src: 10.85.60.0/24, dst: 10.85.0.0/16, protocol: icmp, description: mgmt-ping-everything}
