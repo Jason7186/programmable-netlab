@@ -1,0 +1,27 @@
+# intent.yaml: what the lab API should hold, for the Week 7 assignment. sync.py makes it so.
+#
+# Requirements:
+#   - at least 6 VLANs (ids 2 to 4094 — VLAN 1 belongs to the API), each listed once, each with a
+#     name (1 to 32 letters, digits, '-' or '_');
+#   - at least 4 ACL entries, on my own addresses (10.85.0.0/16), including at least one
+#     permit and one deny, and at least one with a port (tcp or udp only, 1 to 65535).
+#   - protocol is one of tcp, udp, icmp or any (any if it's not given).
+# Anything on the API that ISN'T here is removed by sync.py (except VLAN 1): this file is the
+# whole truth, like Week 2's network.yaml. ACL entries are kept in this order.
+
+student_id_last4: "4885"
+
+vlans:
+  - {id: 10, name: staff}
+  - {id: 20, name: servers}
+  - {id: 30, name: guests}
+  - {id: 40, name: voip}
+  - {id: 50, name: cctv}
+  - {id: 60, name: mgmt}
+
+acl:
+  - {action: deny,   src: 10.85.30.0/24, dst: 10.85.20.0/24,  protocol: tcp,  port: 22,   description: guests-no-ssh}
+  - {action: permit, src: 10.85.10.0/24, dst: 10.85.20.0/24,  protocol: tcp,  port: 443,  description: staff-to-servers-https}
+  - {action: permit, src: 10.85.40.0/24, dst: 10.85.20.10/32, protocol: udp,  port: 5060, description: voip-to-pbx-sip}
+  - {action: deny,   src: 10.85.50.0/24, dst: 10.85.10.0/24,                              description: cctv-isolated-from-staff}
+  - {action: permit, src: 10.85.60.0/24, dst: 10.85.0.0/16,   protocol: icmp,             description: mgmt-ping-everything}
