@@ -1,0 +1,9 @@
+$ pyang -P $M/ietf --check-update-from old/wic2005-intent.yang wic2005-intent.yang && echo COMPATIBLE
+# revision 2 (2026-12-11): adds an optional leaf log (boolean, default false) to acl-entry
+COMPATIBLE
+
+$ pyang -P $M/ietf --check-update-from old/wic2005-intent.yang scratch/wic2005-intent.yang && echo COMPATIBLE
+# scratch copy only: enum icmp removed from protocol, so an intent that used icmp stops being valid
+scratch/wic2005-intent.yang:123: error: the enum 'icmp', defined at old/wic2005-intent.yang:119 is illegally removed
+scratch/wic2005-intent.yang:123: error: the value for enum 'any', has changed from 3 to 2 (RFC 7950: sec. 11, p5, bullet 1)
+(exit 1)

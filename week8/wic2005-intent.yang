@@ -17,6 +17,10 @@ module wic2005-intent {
      comments is enforced here, so an intent that breaks one never reaches
      a plan.";
 
+  revision 2026-12-11 {
+    description
+      "Revision 2: an optional log flag on ACL entries.";
+  }
   revision 2026-12-10 {
     description
       "Initial revision.";
@@ -131,6 +135,13 @@ module wic2005-intent {
         must "../protocol = 'tcp' or ../protocol = 'udp'" {
           error-message "A port is only for tcp or udp entries.";
         }
+      }
+      leaf log {
+        type boolean;
+        default "false";
+        description
+          "Log the packets this entry matches. Optional: an intent without
+           it means what it meant before revision 2.";
       }
     }
   }

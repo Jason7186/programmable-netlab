@@ -1,0 +1,147 @@
+module wic2005-intent {
+  yang-version 1.1;
+  namespace "urn:wic2005:intent";
+  prefix wi;
+
+  import ietf-inet-types {
+    prefix inet;
+  }
+
+  organization
+    "WIC2005 Programmable Networks, Universiti Malaya";
+  contact
+    "Student ...4885";
+  description
+    "The intent for my lab network: the VLANs and the ordered ACL that the
+     lab API must hold. Every rule that Week 7's intent.yaml kept in its
+     comments is enforced here, so an intent that breaks one never reaches
+     a plan.";
+
+  revision 2026-12-11 {
+    description
+      "Revision 2: an optional log flag on ACL entries.";
+  }
+  revision 2026-12-10 {
+    description
+      "Initial revision.";
+  }
+
+  typedef own-prefix {
+    type inet:ipv4-prefix {
+      pattern '10\.85\.((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.)'
+            + '(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
+            + '/(1[6-9]|2[0-9]|3[0-2])' {
+        error-message
+          "Addresses must be prefixes inside my own block, 10.85.0.0/16.";
+      }
+    }
+    description
+      "An IPv4 prefix, always with a length, inside 10.85.0.0/16. A length
+       shorter than /16 would reach outside the block, so it is refused.";
+  }
+
+  typedef name {
+    type string {
+      length "1..32";
+      pattern '[A-Za-z0-9_\-]+' {
+        error-message
+          "A name is 1 to 32 letters, digits, '-' or '_'.";
+      }
+    }
+  }
+
+  container intent {
+    description
+      "The whole truth: anything on the API that isn't here is removed
+       (apart from VLAN 1, which belongs to the API).";
+    must "acl-entry[action = 'permit']" {
+      error-message "The ACL needs at least one permit entry.";
+    }
+    must "acl-entry[action = 'deny']" {
+      error-message "The ACL needs at least one deny entry.";
+    }
+    must "count(acl-entry[port]) >= 1" {
+      error-message "At least one ACL entry needs a port.";
+    }
+
+    leaf student-id-last4 {
+      type string {
+        pattern '[0-9]{4}';
+      }
+      mandatory true;
+      description
+        "The last 4 digits of my student ID, never the whole ID.";
+    }
+
+    list vlan {
+      key "id";
+      min-elements 6;
+      description
+        "My VLANs. The key makes each id appear once.";
+      leaf id {
+        type uint16 {
+          range "2..4094" {
+            error-message
+              "A VLAN id is 2 to 4094 (VLAN 1 is the API's own).";
+          }
+        }
+      }
+      leaf name {
+        type name;
+        mandatory true;
+      }
+    }
+
+    list acl-entry {
+      key "description";
+      ordered-by user;
+      min-elements 4;
+      description
+        "The ACL, in order. Keyed by description, so every entry must have
+         one and no two can share it.";
+      leaf description {
+        type string {
+          length "1..64";
+        }
+      }
+      leaf action {
+        type enumeration {
+          enum permit;
+          enum deny;
+        }
+        mandatory true;
+      }
+      leaf src {
+        type own-prefix;
+        mandatory true;
+      }
+      leaf dst {
+        type own-prefix;
+        mandatory true;
+      }
+      leaf protocol {
+        type enumeration {
+          enum tcp;
+          enum udp;
+          enum any;
+        }
+        default "any";
+      }
+      leaf port {
+        type inet:port-number {
+          range "1..65535";
+        }
+        must "../protocol = 'tcp' or ../protocol = 'udp'" {
+          error-message "A port is only for tcp or udp entries.";
+        }
+      }
+      leaf log {
+        type boolean;
+        default "false";
+        description
+          "Log the packets this entry matches. Optional: an intent without
+           it means what it meant before revision 2.";
+      }
+    }
+  }
+}
